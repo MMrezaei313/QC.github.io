@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آنالیز دانه‌بندی پودر سیلیس</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .login-section {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+        
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: var(--primary-color);
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .data-section, .chart-section {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        
+        .btn-print {
+            background-color: var(--dark-color);
+        }
+        
+        .btn-save {
+            background-color: #27ae60;
+        }
+        
+        .btn-confirm {
+            background-color: var(--accent-color);
+        }
+        
+        .signature-box {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+            text-align: center;
+        }
+        
+        .signature-line {
+            width: 300px;
+            border-bottom: 1px solid #000;
+            margin: 20px auto;
+            padding-bottom: 30px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>سیستم آنالیز دانه‌بندی پودر سیلیس</h1>
+            <p>شرکت تولید شیشه فلوت</p>
+        </header>
+        
+        <section class="login-section" id="loginSection">
+            <h2>ورود به سیستم</h2>
+            <div class="form-group">
+                <label for="username">نام کاربری</label>
+                <input type="text" id="username" placeholder="نام کاربری خود را وارد کنید">
+            </div>
+            <div class="form-group">
+                <label for="password">رمز عبور</label>
+                <input type="password" id="password" placeholder="رمز عبور خود را وارد کنید">
+            </div>
+            <button id="loginBtn">ورود به سیستم</button>
+        </section>
+        
+        <main id="mainContent" class="hidden">
+            <div class="grid-container">
+                <div class="data-section">
+                    <h2>اطلاعات بار</h2>
+                    <div class="form-group">
+                        <label for="company">شرکت تولید کننده سیلیس</label>
+                        <input type="text" id="company" placeholder="نام شرکت">
+                    </div>
+                    <div class="form-group">
+                        <label for="batchNumber">شماره بارنامه</label>
+                        <input type="text" id="batchNumber" placeholder="شماره بارنامه">
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">تناژ بار (تن)</label>
+                        <input type="number" id="weight" placeholder="وزن به تن">
+                    </div>
+                    <div class="form-group">
+                        <label for="driverName">نام راننده</label>
+                        <input type="text" id="driverName" placeholder="نام کامل راننده">
+                    </div>
+                    <div class="form-group">
+                        <label for="plateNumber">شماره پلاک وسیله نقلیه</label>
+                        <input type="text" id="plateNumber" placeholder="شماره پلاک">
+                    </div>
+                    
+                    <h2 style="margin-top: 30px;">داده‌های دانه‌بندی</h2>
+                    <div class="form-group">
+                        <label for="mesh1000">مش ۱۰۰۰ میکرون (%)</label>
+                        <input type="number" id="mesh1000" min="0" max="100" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="mesh850">مش ۸۵۰ میکرون (%)</label>
+                        <input type="number" id="mesh850" min="0" max="100" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label for="mesh710">مش ۷۱۰ میکرون (%)</label>
+                        <input type="number" id="mesh710" min="0" max="100" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="mesh600">مش ۶۰۰ میکرون (%)</label>
+                        <input type="number" id="mesh600" min="0" max="100" value="85">
+                    </div>
+                    <div class="form-group">
+                        <label for="mesh125">مش ۱۲۵ میکرون (%)</label>
+                        <input type="number" id="mesh125" min="0" max="100" value="95">
+                    </div>
+                    <button id="calculateBtn">محاسبه و رسم نمودار</button>
+                </div>
+                
+                <div class="chart-section">
+                    <h2>نمودار دانه‌بندی</h2>
+                    <div class="chart-container">
+                        <canvas id="gradationChart"></canvas>
+                    </div>
+                    <div id="results"></div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button class="btn-print" id="printBtn">چاپ گزارش</button>
+                <button class="btn-save" id="saveBtn">ذخیره گزارش</button>
+                <button class="btn-confirm" id="confirmBtn">تایید نهایی</button>
+            </div>
+            
+            <div class="signature-box">
+                <h3>امضای مدیر کنترل کیفیت</h3>
+                <div class="signature-line"></div>
+                <p>تاریخ: <span id="currentDate"></span></p>
+            </div>
+        </main>
+        
+        <div id="successMessage" class="success-message hidden">
+            <h3>گزارش با موفقیت ثبت و تایید شد!</h3>
+        </div>
+    </div>
+
+    <script>
+        // تنظیم تاریخ جاری
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('fa-IR');
+        
+        // مدیریت لاگین
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username && password) {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+            } else {
+                alert('لطفاً نام کاربری و رمز عبور را وارد کنید.');
+            }
+        });
+        
+        // متغیرهای جهانی برای نمودار
+        let gradationChart = null;
+        
+        // تابع رسم نمودار
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            // جمع آوری داده‌ها از فرم
+            const data = {
+                mesh1000: parseInt(document.getElementById('mesh1000').value),
+                mesh850: parseInt(document.getElementById('mesh850').value),
+                mesh710: parseInt(document.getElementById('mesh710').value),
+                mesh600: parseInt(document.getElementById('mesh600').value),
+                mesh125: parseInt(document.getElementById('mesh125').value)
+            };
+            
+            // محاسبه درصد تجمعی عبوری
+            const cumulativeData = calculateCumulativeData(data);
+            
+            // رسم نمودار
+            drawChart(cumulativeData);
+            
+            // نمایش نتایج
+            displayResults(cumulativeData);
+        });
+        
+        // تابع محاسبه درصد تجمعی عبوری
+        function calculateCumulativeData(data) {
+            // محاسبه مجموع باقیمانده‌ها
+            const totalResidue = data.mesh1000 + data.mesh850 + data.mesh710 + data.mesh600;
+            
+            // محاسبه درصد عبوری از هر مش
+            // فرض: داده‌های ورودی درصد باقیمانده روی هر الک هستند
+            return {
+                mesh1000: 100 - data.mesh1000,
+                mesh850: 100 - (data.mesh1000 + data.mesh850),
+                mesh710: 100 - (data.mesh1000 + data.mesh850 + data.mesh710),
+                mesh600: 100 - (data.mesh1000 + data.mesh850 + data.mesh710 + data.mesh600),
+                mesh125: data.mesh125 // این مورد درصد عبوری از مش 125 است
+            };
+        }
+        
+        // تابع رسم نمودار
+        function drawChart(cumulativeData) {
+            const ctx = document.getElementById('gradationChart').getContext('2d');
+            
+            // اگر نمودار قبلی وجود دارد، آن را از بین ببریم
+            if (gradationChart) {
+                gradationChart.destroy();
+            }
+            
+            // ایجاد نمودار جدید
+            gradationChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1000', '850', '710', '600', '125'],
+                    datasets: [{
+                        label: 'درصد تجمعی عبوری',
+                        data: [
+                            cumulativeData.mesh1000,
+                            cumulativeData.mesh850,
+                            cumulativeData.mesh710,
+                            cumulativeData.mesh600,
+                            cumulativeData.mesh125
+                        ],
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(52, 152, 219, 1)',
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'اندازه مش (میکرون)'
+                            },
+                            reverse: true // برای نمایش اندازه بزرگتر در سمت چپ
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'درصد تجمعی عبوری'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'منحنی دانه‌بندی پودر سیلیس',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `مش ${context.label}μm: ${context.raw.toFixed(2)}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // تابع نمایش نتایج
+        function displayResults(cumulativeData) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <h3>نتایج محاسبات:</h3>
+                <p>عبوری از مش 1000 میکرون: <b>${cumulativeData.mesh1000.toFixed(2)}%</b></p>
+                <p>عبوری از مش 850 میکرون: <b>${cumulativeData.mesh850.toFixed(2)}%</b></p>
+                <p>عبوری از مش 710 میکرون: <b>${cumulativeData.mesh710.toFixed(2)}%</b></p>
+                <p>عبوری از مش 600 میکرون: <b>${cumulativeData.mesh600.toFixed(2)}%</b></p>
+                <p>عبوری از مش 125 میکرون: <b>${cumulativeData.mesh125.toFixed(2)}%</b></p>
+            `;
+        }
+        
+        // قابلیت چاپ
+        document.getElementById('printBtn').addEventListener('click', function() {
+            window.print();
+        });
+        
+        // قابلیت ذخیره‌سازی (به صورت تصویر)
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            html2canvas(document.querySelector(".container")).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'گزارش-دانه-بندی-سیلیس.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        });
+        
+        // تایید نهایی
+        document.getElementById('confirmBtn').addEventListener('click', function() {
+            const company = document.getElementById('company').value;
+            const batchNumber = document.getElementById('batchNumber').value;
+            
+            if (!company || !batchNumber) {
+                alert('لطفاً اطلاعات شرکت و شماره بارنامه را تکمیل کنید.');
+                return;
+            }
+            
+            document.getElementById('successMessage').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.add('hidden');
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
