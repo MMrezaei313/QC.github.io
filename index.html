@@ -13,6 +13,8 @@
             --accent-color: #e74c3c;
             --light-color: #ecf0f1;
             --dark-color: #34495e;
+            --ucl-color: #e74c3c;
+            --lcl-color: #27ae60;
         }
         
         * {
@@ -161,6 +163,35 @@
             margin-top: 20px;
             text-align: center;
         }
+        
+        .ucl-lcl-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .ucl-info, .lcl-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .color-box {
+            width: 20px;
+            height: 20px;
+            margin-left: 10px;
+            border-radius: 3px;
+        }
+        
+        .ucl-color {
+            background-color: var(--ucl-color);
+        }
+        
+        .lcl-color {
+            background-color: var(--lcl-color);
+        }
     </style>
 </head>
 <body>
@@ -187,6 +218,10 @@
             <div class="grid-container">
                 <div class="data-section">
                     <h2>اطلاعات بار</h2>
+                    <div class="form-group">
+                        <label for="selectedDate">تاریخ</label>
+                        <input type="date" id="selectedDate">
+                    </div>
                     <div class="form-group">
                         <label for="company">شرکت تولید کننده سیلیس</label>
                         <input type="text" id="company" placeholder="نام شرکت">
@@ -237,6 +272,16 @@
                     <div class="chart-container">
                         <canvas id="gradationChart"></canvas>
                     </div>
+                    <div class="ucl-lcl-info">
+                        <div class="ucl-info">
+                            <span>UCL (حد بالا)</span>
+                            <div class="color-box ucl-color"></div>
+                        </div>
+                        <div class="lcl-info">
+                            <span>LCL (حد پایین)</span>
+                            <div class="color-box lcl-color"></div>
+                        </div>
+                    </div>
                     <div id="results"></div>
                 </div>
             </div>
@@ -261,7 +306,9 @@
 
     <script>
         // تنظیم تاریخ جاری
-        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('fa-IR');
+        const today = new Date();
+        document.getElementById('selectedDate').valueAsDate = today;
+        document.getElementById('currentDate').textContent = today.toLocaleDateString('fa-IR');
         
         // مدیریت لاگین
         document.getElementById('loginBtn').addEventListener('click', function() {
@@ -278,6 +325,24 @@
         
         // متغیرهای جهانی برای نمودار
         let gradationChart = null;
+        
+        // داده‌های استاندارد UCL و LCL کارخانه
+        const factoryStandards = {
+            ucl: {
+                mesh1000: 5,
+                mesh850: 8,
+                mesh710: 10,
+                mesh600: 90,
+                mesh125: 98
+            },
+            lcl: {
+                mesh1000: 0,
+                mesh850: 0,
+                mesh710: 0,
+                mesh600: 80,
+                mesh125: 92
+            }
+        };
         
         // تابع رسم نمودار
         document.getElementById('calculateBtn').addEventListener('click', function() {
@@ -330,24 +395,60 @@
                 type: 'line',
                 data: {
                     labels: ['1000', '850', '710', '600', '125'],
-                    datasets: [{
-                        label: 'درصد تجمعی عبوری',
-                        data: [
-                            cumulativeData.mesh1000,
-                            cumulativeData.mesh850,
-                            cumulativeData.mesh710,
-                            cumulativeData.mesh600,
-                            cumulativeData.mesh125
-                        ],
-                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
-                        borderColor: 'rgba(52, 152, 219, 1)',
-                        borderWidth: 2,
-                        pointBackgroundColor: 'rgba(52, 152, 219, 1)',
-                        pointRadius: 5,
-                        pointHoverRadius: 7,
-                        fill: true,
-                        tension: 0.4
-                    }]
+                    datasets: [
+                        {
+                            label: 'داده‌های فعلی',
+                            data: [
+                                cumulativeData.mesh1000,
+                                cumulativeData.mesh850,
+                                cumulativeData.mesh710,
+                                cumulativeData.mesh600,
+                                cumulativeData.mesh125
+                            ],
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            borderColor: 'rgba(52, 152, 219, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(52, 152, 219, 1)',
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            fill: false,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'UCL (حد بالا)',
+                            data: [
+                                factoryStandards.ucl.mesh1000,
+                                factoryStandards.ucl.mesh850,
+                                factoryStandards.ucl.mesh710,
+                                factoryStandards.ucl.mesh600,
+                                factoryStandards.ucl.mesh125
+                            ],
+                            borderColor: 'rgba(231, 76, 60, 1)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            fill: false,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'LCL (حد پایین)',
+                            data: [
+                                factoryStandards.lcl.mesh1000,
+                                factoryStandards.lcl.mesh850,
+                                factoryStandards.lcl.mesh710,
+                                factoryStandards.lcl.mesh600,
+                                factoryStandards.lcl.mesh125
+                            ],
+                            borderColor: 'rgba(39, 174, 96, 1)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            fill: false,
+                            tension: 0.4
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
@@ -383,7 +484,7 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    return `مش ${context.label}μm: ${context.raw.toFixed(2)}%`;
+                                    return `${context.dataset.label}: ${context.raw.toFixed(2)}%`;
                                 }
                             }
                         }
@@ -397,11 +498,11 @@
             const resultsDiv = document.getElementById('results');
             resultsDiv.innerHTML = `
                 <h3>نتایج محاسبات:</h3>
-                <p>عبوری از مش 1000 میکرون: <b>${cumulativeData.mesh1000.toFixed(2)}%</b></p>
-                <p>عبوری از مش 850 میکرون: <b>${cumulativeData.mesh850.toFixed(2)}%</b></p>
-                <p>عبوری از مش 710 میکرون: <b>${cumulativeData.mesh710.toFixed(2)}%</b></p>
-                <p>عبوری از مش 600 میکرون: <b>${cumulativeData.mesh600.toFixed(2)}%</b></p>
-                <p>عبوری از مش 125 میکرون: <b>${cumulativeData.mesh125.toFixed(2)}%</b></p>
+                <p>عبوری از مش 1000 میکرون: <b>${cumulativeData.mesh1000.toFixed(2)}%</b> (UCL: ${factoryStandards.ucl.mesh1000}%, LCL: ${factoryStandards.lcl.mesh1000}%)</p>
+                <p>عبوری از مش 850 میکرون: <b>${cumulativeData.mesh850.toFixed(2)}%</b> (UCL: ${factoryStandards.ucl.mesh850}%, LCL: ${factoryStandards.lcl.mesh850}%)</p>
+                <p>عبوری از مش 710 میکرون: <b>${cumulativeData.mesh710.toFixed(2)}%</b> (UCL: ${factoryStandards.ucl.mesh710}%, LCL: ${factoryStandards.lcl.mesh710}%)</p>
+                <p>عبوری از مش 600 میکرون: <b>${cumulativeData.mesh600.toFixed(2)}%</b> (UCL: ${factoryStandards.ucl.mesh600}%, LCL: ${factoryStandards.lcl.mesh600}%)</p>
+                <p>عبوری از مش 125 میکرون: <b>${cumulativeData.mesh125.toFixed(2)}%</b> (UCL: ${factoryStandards.ucl.mesh125}%, LCL: ${factoryStandards.lcl.mesh125}%)</p>
             `;
         }
         
@@ -424,11 +525,16 @@
         document.getElementById('confirmBtn').addEventListener('click', function() {
             const company = document.getElementById('company').value;
             const batchNumber = document.getElementById('batchNumber').value;
+            const selectedDate = document.getElementById('selectedDate').value;
             
-            if (!company || !batchNumber) {
-                alert('لطفاً اطلاعات شرکت و شماره بارنامه را تکمیل کنید.');
+            if (!company || !batchNumber || !selectedDate) {
+                alert('لطفاً اطلاعات ضروری شامل شرکت، شماره بارنامه و تاریخ را تکمیل کنید.');
                 return;
             }
+            
+            // به روز رسانی تاریخ در بخش امضا
+            const dateObj = new Date(selectedDate);
+            document.getElementById('currentDate').textContent = dateObj.toLocaleDateString('fa-IR');
             
             document.getElementById('successMessage').classList.remove('hidden');
             setTimeout(() => {
